@@ -88,7 +88,8 @@ class TestMokytojas:
     def test_pradzia_rodo_tik_savo_klase(self, mokytojo_klientas, vaikas, kitas_mokinys):
         html = mokytojo_klientas.get("/dashboard").get_data(as_text=True)
         assert re.search(r'Mokiniai</p>\s*<p class="stat-value">1</p>', html)  # mokykloje – 2
-        assert "1 klasėje" in html
+        assert "5A klasė" in html and "Mano klasės mokiniai" in html and "Vaikaitis" in html
+        assert "Kitas Mokinys" not in html and "klasiuDiagrama" not in html  # diagramos – tik administratoriui
         assert 'href="/klases/nauja"' not in html  # klases kuria tik administratorius
 
     def test_kreipimasis_tik_del_savo_klases_mokinio(self, mokytojo_klientas, vaikas, kitas_mokinys):

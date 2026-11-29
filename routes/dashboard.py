@@ -1,12 +1,20 @@
 """Pagrindinis (Dashboard) puslapis su statistika ir diagramomis."""
-from datetime import date
+from datetime import date, timedelta
 from flask import Blueprint, render_template, redirect, url_for
 from flask_login import current_user
 
-from models import User, Klase, Mokinys, Diplomas, Skelbimas
+from models import User, Klase, Mokinys, Diplomas, Skelbimas, Renginys
 from routes.auth import personalas_required
 
 dashboard_bp = Blueprint("dashboard", __name__)
+
+# Rikiavimas pagal lietuvių abėcėlę: Č po C, Š po S, Ž po Z ir t. t.
+_LT_ABECELE = str.maketrans({"ą": "a~", "č": "c~", "ę": "e~", "ė": "e~~", "į": "i~", "y": "i~~",
+                             "š": "s~", "ų": "u~", "ū": "u~~", "ž": "z~"})
+
+
+def _lt_raktas(tekstas):
+    return (tekstas or "").lower().translate(_LT_ABECELE)
 
 
 @dashboard_bp.route("/")
@@ -83,6 +91,18 @@ def index():
         Skelbimas.query.order_by(Skelbimas.sukurtas.desc()).limit(3).all()
     )
 
+    # Mokytojo pradžia: vietoj visos mokyklos diagramų – jo klasės mokiniai ir artimiausi renginiai
+    mokytojo_duomenys = None
+    if not current_user.yra_administratorius:
+        renginiai = Renginys.query.filter(Renginys.pradzios_data >= siandien)
+        mokytojo_duomenys = {
+            "klases": ", ".join(k.pavadinimas for k in klases),
+            "mokiniai": sorted(visi_mokiniai, key=lambda m: (_lt_raktas(m.pavarde), _lt_raktas(m.vardas)))[:8],
+            "tevu_portale": sum(1 for m in visi_mokiniai if m.tevai.count()),
+            "renginiai": renginiai.order_by(Renginys.pradzios_data, Renginys.pradzios_laikas).limit(5).all(),
+            "renginiu_30d": renginiai.filter(Renginys.pradzios_data <= siandien + timedelta(days=30)).count(),
+        }
+
     return render_template(
         "dashboard.html",
         statistika=statistika,
@@ -91,5 +111,6 @@ def index():
         amziaus_diagrama=amziaus_diagrama,
         paskutiniai_diplomai=paskutiniai_diplomai,
         paskutiniai_skelbimai=paskutiniai_skelbimai,
+        mokytojo_duomenys=mokytojo_duomenys,
         klases=klases[:6],
     )

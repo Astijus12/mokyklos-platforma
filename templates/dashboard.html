@@ -8,7 +8,11 @@
         <h1 class="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">
             <span id="pasveikinimas">Sveiki</span>, {{ current_user.vardas }}
         </h1>
-        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Mokyklos valdymo apžvalga</p>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            {% if not mokytojo_duomenys %}Mokyklos valdymo apžvalga
+            {% elif mokytojo_duomenys.klases %}Jūsų {{ 'klasės' if ',' in mokytojo_duomenys.klases else 'klasė' }}: {{ mokytojo_duomenys.klases }}
+            {% else %}Jums dar nepriskirta klasė{% endif %}
+        </p>
     </div>
     <div class="flex gap-2 flex-wrap">
         <a href="{{ url_for('announcements.naujas') }}" class="btn-secondary">
@@ -74,6 +78,26 @@
                 <p class="text-xs text-slate-500 dark:text-slate-400">Mano klasės mokiniai</p>
             </div>
         </a>
+        <a href="{{ url_for('vgk.kreipimasis') }}" class="quick-action">
+            <div class="quick-action-icon">
+                <i data-lucide="heart-handshake" class="w-4 h-4" aria-hidden="true"></i>
+            </div>
+            <div class="min-w-0">
+                <p class="text-sm font-medium">Kreipimasis į VGK</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Pagalba mokiniui</p>
+            </div>
+        </a>
+        {% if not current_user.tvarkomu_klasiu_ids %}
+        <a href="{{ url_for('calendar.rodinys') }}" class="quick-action">
+            <div class="quick-action-icon">
+                <i data-lucide="calendar" class="w-4 h-4" aria-hidden="true"></i>
+            </div>
+            <div class="min-w-0">
+                <p class="text-sm font-medium">Kalendorius</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Mokyklos renginiai</p>
+            </div>
+        </a>
+        {% endif %}
         {% endif %}
     </div>
 </div>
@@ -89,9 +113,23 @@
                 <i data-lucide="users" class="w-4 h-4" aria-hidden="true"></i>
             </div>
         </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">{{ statistika.klasiu }} {{ statistika.klasiu|lt_forma('klasėje', 'klasėse', 'klasių') }}</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">{% if not mokytojo_duomenys %}{{ statistika.klasiu }} {{ statistika.klasiu|lt_forma('klasėje', 'klasėse', 'klasių') }}{% elif mokytojo_duomenys.klases %}{{ mokytojo_duomenys.klases }} {{ 'klasės' if ',' in mokytojo_duomenys.klases else 'klasė' }}{% else %}Klasė nepriskirta{% endif %}</p>
     </div>
 
+    {% if mokytojo_duomenys %}
+    <div class="stat-card">
+        <div class="flex items-start justify-between">
+            <div>
+                <p class="stat-label">Tėvų portale</p>
+                <p class="stat-value">{{ mokytojo_duomenys.tevu_portale }}</p>
+            </div>
+            <div class="w-8 h-8 rounded-md bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 flex items-center justify-center flex-shrink-0">
+                <i data-lucide="smartphone" class="w-4 h-4" aria-hidden="true"></i>
+            </div>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">iš {{ statistika.mokiniu }} mokinių turi tėvų paskyrą</p>
+    </div>
+    {% else %}
     <div class="stat-card">
         <div class="flex items-start justify-between">
             <div>
@@ -104,6 +142,7 @@
         </div>
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Iš jų {{ statistika.tevu }} tėv{% if statistika.tevu == 1 %}as{% else %}ų{% endif %}</p>
     </div>
+    {% endif %}
 
     <div class="stat-card">
         <div class="flex items-start justify-between">
@@ -132,9 +171,23 @@
         </div>
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Aktyvūs sprendimai</p>
     </div>
+    {% elif mokytojo_duomenys %}
+    <div class="stat-card">
+        <div class="flex items-start justify-between">
+            <div>
+                <p class="stat-label">Renginiai</p>
+                <p class="stat-value">{{ mokytojo_duomenys.renginiu_30d }}</p>
+            </div>
+            <div class="w-8 h-8 rounded-md bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 flex items-center justify-center flex-shrink-0">
+                <i data-lucide="calendar-days" class="w-4 h-4" aria-hidden="true"></i>
+            </div>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Per artimiausias 30 dienų</p>
+    </div>
     {% endif %}
 </div>
 
+{% if not mokytojo_duomenys %}
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-5">
     <div class="lg:col-span-2 card">
         <div class="card-header">
@@ -163,6 +216,71 @@
         <canvas id="amziausDiagrama" height="120"></canvas>
     </div>
 </div>
+{% else %}
+{# Mokytojui – jo klasės mokiniai ir artimiausi renginiai (visos mokyklos diagramos rodomos tik administratoriui) #}
+{% set menesiai = ['sau', 'vas', 'kov', 'bal', 'geg', 'bir', 'lie', 'rgp', 'rgs', 'spa', 'lap', 'gru'] %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-5">
+    <div class="lg:col-span-2 card">
+        <div class="card-header">
+            <h2>Mano klasės mokiniai</h2>
+            <a href="{{ url_for('students.saraso') }}" class="text-xs text-brand-800 dark:text-brand-400 hover:underline font-medium">
+                Visi ({{ statistika.mokiniu }}) →
+            </a>
+        </div>
+        <div class="divide-y divide-slate-100 dark:divide-slate-800">
+            {% for m in mokytojo_duomenys.mokiniai %}
+            <a href="{{ url_for('students.detales', mokinio_id=m.id) }}"
+               class="flex items-center gap-3 px-5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                <span class="w-8 h-8 rounded-full bg-brand-100 dark:bg-brand-900/40 text-brand-800 dark:text-brand-300 flex items-center justify-center text-xs font-semibold flex-shrink-0" aria-hidden="true">{{ m.vardas[:1] }}{{ m.pavarde[:1] }}</span>
+                <span class="min-w-0 flex-1">
+                    <span class="block text-sm font-medium text-slate-900 dark:text-white truncate">{{ m.pilnas_vardas }}</span>
+                    <span class="block text-xs text-slate-500 dark:text-slate-400">{{ m.klase.pavadinimas if m.klase else '' }}{% if m.gimimo_data %} · gimė {{ m.gimimo_data.strftime('%Y-%m-%d') }}{% endif %}</span>
+                </span>
+                {% if m.mokyklos_autobusas %}
+                <span class="tag tag-warning" title="Važiuoja mokyklos autobusu"><i data-lucide="bus" class="w-3 h-3" aria-hidden="true"></i> Autobusas</span>
+                {% endif %}
+            </a>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon"><i data-lucide="users" class="w-7 h-7" aria-hidden="true"></i></div>
+                <p class="empty-state-title">Mokinių nėra</p>
+                <p class="empty-state-text">{% if mokytojo_duomenys.klases %}Jūsų klasėje dar nėra mokinių.{% else %}Klasę ir jos mokinius priskiria administratorius.{% endif %}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2>Artimiausi renginiai</h2>
+            <a href="{{ url_for('calendar.rodinys') }}" class="text-xs text-brand-800 dark:text-brand-400 hover:underline font-medium">
+                Kalendorius →
+            </a>
+        </div>
+        <div class="divide-y divide-slate-100 dark:divide-slate-800">
+            {% for r in mokytojo_duomenys.renginiai %}
+            <a href="{{ url_for('calendar.perziureti', renginio_id=r.id) }}"
+               class="flex items-center gap-3 px-5 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                <span class="w-11 flex-shrink-0 rounded-md border border-slate-200 dark:border-slate-700 text-center py-1" aria-hidden="true">
+                    <span class="block text-[10px] font-semibold uppercase text-brand-800 dark:text-brand-400">{{ menesiai[r.pradzios_data.month - 1] }}</span>
+                    <span class="block text-base font-semibold leading-tight text-slate-900 dark:text-white">{{ r.pradzios_data.day }}</span>
+                </span>
+                <span class="min-w-0">
+                    <span class="block text-sm font-medium text-slate-900 dark:text-white truncate">{{ r.pavadinimas }}</span>
+                    <span class="block text-xs text-slate-500 dark:text-slate-400 truncate">{{ r.pradzios_data.strftime('%Y-%m-%d') }}{% if r.pradzios_laikas %} {{ r.pradzios_laikas.strftime('%H:%M') }}{% endif %}{% if r.vieta %} · {{ r.vieta }}{% endif %}</span>
+                </span>
+            </a>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon"><i data-lucide="calendar-x" class="w-7 h-7" aria-hidden="true"></i></div>
+                <p class="empty-state-title">Artimiausių renginių nėra</p>
+                <p class="empty-state-text">Nauji renginiai atsiras kalendoriuje.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
 
@@ -252,6 +370,7 @@
 {% endblock %}
 
 {% block scripts %}
+{% if not mokytojo_duomenys %}
 <script>
     const isDark = () => document.documentElement.classList.contains('dark');
     const textColor = () => isDark() ? '#94a3b8' : '#64748b';
@@ -362,4 +481,5 @@
         }, 50);
     });
 </script>
+{% endif %}
 {% endblock %}
