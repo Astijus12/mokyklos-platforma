@@ -41,6 +41,11 @@ def _stulpeliai(lentele):
     return {s["name"] for s in inspect(db.engine).get_columns(lentele)}
 
 
+def _kvietimo_tema():
+    with db.engine.connect() as rysys:
+        return rysys.execute(text("SELECT tema FROM pranesimu_sablonai WHERE kodas = 'tevo_kvietimas'")).scalar()
+
+
 def _irasyti_senus_mokinius():
     """Mokiniai su VGK duomenimis taip, kaip juos saugojo praktikų versija."""
     with db.engine.begin() as rysys:
@@ -93,6 +98,16 @@ class TestTusciaDuomenuBaze:
         assert dabartine is None
         upgrade()
         assert dabartine_ir_naujausia_versija() == (naujausia, naujausia)
+
+        # 0008: kvietimo temoje mokyklos pavadinimas kilmininku; atšaukus grąžinama ankstesnė tema,
+        # o administratoriaus pakeistos temos migracija nekeičia
+        assert _kvietimo_tema() == "Kvietimas prisijungti prie {{ mokykla.kilmininkas }} tėvų portalo"
+        downgrade(revision="0007")
+        assert _kvietimo_tema() == "Kvietimas prisijungti prie {{ mokykla.pavadinimas }} tėvų portalo"
+        with db.engine.begin() as rysys:
+            rysys.execute(text("UPDATE pranesimu_sablonai SET tema = 'Mūsų kvietimas' WHERE kodas = 'tevo_kvietimas'"))
+        upgrade()
+        assert _kvietimo_tema() == "Mūsų kvietimas"
 
 
 class TestVgkDuomenuPerkelimas:

@@ -43,7 +43,8 @@ class Config:
 
     # --- Automatizavimas: pranešimai ir el. paštas (BD) ---
     MOKYKLOS_PAVADINIMAS = "Noriūnų Jono Černiaus mokykla"
-    # Kilmininkas dokumentų tekstui: „mokosi ... mokyklos 5A klasėje“
+    # Kilmininkas dokumentų ir pranešimų tekstui: „mokosi ... mokyklos 5A klasėje“
+    # (pranešimų šablonuose – {{ mokykla.kilmininkas }}, pvz., „prisijungti prie ... mokyklos tėvų portalo“)
     MOKYKLOS_PAVADINIMAS_KILMININKAS = "Noriūnų Jono Černiaus mokyklos"
     # Adresas nuorodoms el. laiškuose (fono procesas neturi HTTP užklausos, todėl nurodomas čia)
     # (Docker Compose nenurodytą kintamąjį perduoda kaip tuščią eilutę, todėl naudojamas „or“)

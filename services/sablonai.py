@@ -18,7 +18,7 @@ class SablonoKlaida(Exception):
 # kuriuos gali gauti šablonai (konkretus įvykis perduoda tik dalį jų).
 PAVYZDINIAI_DUOMENYS = {
     "gavejas": {"vardas": "Mindaugas", "pavarde": "Butkus", "pilnas_vardas": "Mindaugas Butkus"},
-    "mokykla": {"pavadinimas": "Noriūnų Jono Černiaus mokykla"},
+    "mokykla": {"pavadinimas": "Noriūnų Jono Černiaus mokykla", "kilmininkas": "Noriūnų Jono Černiaus mokyklos"},
     "nuoroda": "http://127.0.0.1:5000/tevams/skelbimai",
     "skelbimas": {
         "pavadinimas": "Atvirų durų diena",

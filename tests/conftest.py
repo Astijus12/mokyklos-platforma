@@ -144,7 +144,7 @@ def ikelti_migracija(failo_vardas):
 
 @pytest.fixture
 def numatytosios_taisykles(db_session):
-    """Numatytieji šablonai ir taisyklės iš migracijos 0004 – testai tikrina tuos pačius tekstus.
+    """Numatytieji šablonai ir taisyklės iš migracijų 0004, 0005, 0007 ir 0008 – testai tikrina tuos pačius tekstus.
 
     Grąžina žodyną {įvykio tipas: taisyklė}.
     """
@@ -154,6 +154,9 @@ def numatytosios_taisykles(db_session):
     for kodas, pavadinimas, tema, tekstas in [s for m in migracijos for s in m.SABLONAI]:
         sablonai[kodas] = PranesimoSablonas(kodas=kodas, pavadinimas=pavadinimas, tema=tema, tekstas=tekstas)
         db_session.add(sablonai[kodas])
+    pataisa = ikelti_migracija("0008_kvietimo_tema.py")  # kvietimo tema – mokyklos pavadinimas kilmininku
+    if sablonai[pataisa.KODAS].tema == pataisa.SENA_TEMA:
+        sablonai[pataisa.KODAS].tema = pataisa.NAUJA_TEMA
     taisykles = {}
     for pavadinimas, tipas, salyga, gavejai, kanalas, poslinkis, kodas, aktyvi in             [t for m in migracijos for t in m.TAISYKLES]:
         taisykles[tipas] = AutomatizavimoTaisykle(

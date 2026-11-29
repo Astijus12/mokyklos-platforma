@@ -127,6 +127,7 @@ class TestIrasymas:
         assert "Rokas" in [v.vardas for v in tevas.vaikai]
         kvietimas = EilesIrasas.query.filter_by(gavejo_id=rasa.id, kanalas="el_pastas").one()
         assert "/slaptazodis/" in kvietimas.tekstas
+        assert kvietimas.tema == "Kvietimas prisijungti prie Noriūnų Jono Černiaus mokyklos tėvų portalo"
         assert EilesIrasas.query.filter_by(gavejo_id=tevas.id).count() == 0  # esamam tėvui kvietimo nėra
         assert EilesIrasas.query.filter(EilesIrasas.gavejo_id == admin.id,
                                         EilesIrasas.unikalus_raktas.contains("importas_baigtas")).count() == 1

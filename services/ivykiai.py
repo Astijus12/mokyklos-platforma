@@ -218,7 +218,8 @@ def sukurti_konteksta(ivykis, objektas, gavejas):
     duomenys.update({
         "gavejas": {"vardas": gavejas.vardas, "pavarde": gavejas.pavarde,
                     "pilnas_vardas": gavejas.pilnas_vardas},
-        "mokykla": {"pavadinimas": current_app.config.get("MOKYKLOS_PAVADINIMAS", "")},
+        "mokykla": {"pavadinimas": current_app.config.get("MOKYKLOS_PAVADINIMAS", ""),
+                    "kilmininkas": current_app.config.get("MOKYKLOS_PAVADINIMAS_KILMININKAS", "")},
         "nuoroda": nuoroda(endpoint, **reiksmes),
     })
     return duomenys
