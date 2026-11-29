@@ -41,6 +41,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Datos ir laiko laukai lietuviškai (MMMM-MM-DD, 24 val.) – žr. static/js/data_laikas.js -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
@@ -545,6 +547,9 @@
         {% endif %}
     ];
 </script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/lt.js"></script>
+<script src="{{ url_for('static', filename='js/data_laikas.js') }}"></script>
 <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
 <script src="{{ url_for('static', filename='js/command_palette.js') }}"></script>
 <script src="{{ url_for('static', filename='js/onboarding.js') }}"></script>

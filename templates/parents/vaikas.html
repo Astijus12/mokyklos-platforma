@@ -175,7 +175,7 @@
         {% endif %}
 
         <div class="timeline-item">
-            <p class="timeline-item-date">{{ vaikas.sukurtas.strftime('%Y-%m-%d') }}</p>
+            <p class="timeline-item-date">{{ vaikas.sukurtas|vietinis_laikas('%Y-%m-%d') }}</p>
             <p class="timeline-item-title">Įtrauktas į mokyklos sistemą</p>
             <p class="timeline-item-text mt-1">Sukurtas mokinio profilis sistemoje.</p>
         </div>

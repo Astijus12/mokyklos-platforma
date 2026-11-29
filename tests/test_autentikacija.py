@@ -126,9 +126,11 @@ class TestDvfaAutentikacija:
 
 class TestSkelbimuMatomumas:
     def test_tevas_mato_tik_matomus_skelbimus(self, prisijunges_tevas, db_session, admin):
+        from datetime import datetime
         from models import Skelbimas
         s1 = Skelbimas(pavadinimas="Vidinis", turinys="x", matomas_tevams=False, vartotojo_id=admin.id)
-        s2 = Skelbimas(pavadinimas="Viešas", turinys="y", matomas_tevams=True, vartotojo_id=admin.id)
+        s2 = Skelbimas(pavadinimas="Viešas", turinys="y", matomas_tevams=True, vartotojo_id=admin.id,
+                       sukurtas=datetime(2026, 1, 15, 10, 5))  # duomenų bazėje – UTC
         db_session.add_all([s1, s2])
         db_session.commit()
 
@@ -136,3 +138,4 @@ class TestSkelbimuMatomumas:
         assert r.status_code == 200
         assert "Viešas".encode("utf-8") in r.data
         assert b"Vidinis" not in r.data
+        assert b"2026-01-15 12:05" in r.data  # rodomas Lietuvos laikas (žiemą UTC+2)

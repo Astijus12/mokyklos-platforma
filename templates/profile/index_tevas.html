@@ -32,7 +32,7 @@
         </div>
         <div>
             <dt class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Paskyros sukurta</dt>
-            <dd class="text-sm text-slate-900 dark:text-white">{{ current_user.sukurtas.strftime('%Y-%m-%d') }}</dd>
+            <dd class="text-sm text-slate-900 dark:text-white">{{ current_user.sukurtas|vietinis_laikas('%Y-%m-%d') }}</dd>
         </div>
         <div>
             <dt class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Priskirtų vaikų</dt>

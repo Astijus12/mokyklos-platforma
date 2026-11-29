@@ -49,7 +49,7 @@
                 </div>
                 <span>{{ skelbimas.autorius.pilnas_vardas }}</span>
                 <span class="text-white/40">·</span>
-                <span>{{ skelbimas.sukurtas.strftime('%Y-%m-%d %H:%M') }}</span>
+                <span>{{ skelbimas.sukurtas|vietinis_laikas }}</span>
             </div>
         </div>
     </div>

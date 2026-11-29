@@ -156,7 +156,7 @@
         <div class="mokyklos-vardas">NORIŪNŲ JONO ČERNIAUS MOKYKLA</div>
         <div class="mokyklos-info">Melioratorių g. 5, Noriūnai, Kupiškio r. sav.</div>
         <div class="doc-tipas">Mokinio ataskaita</div>
-        <div class="doc-nr">Nr. {{ mokinys.id }}, {{ dabar.strftime('%Y-%m-%d') }}</div>
+        <div class="doc-nr">Nr. {{ mokinys.id }}, {{ dabar|vietinis_laikas('%Y-%m-%d') }}</div>
     </div>
 
     <h2>1. Asmens duomenys</h2>
@@ -241,7 +241,7 @@
 
     <div class="poraste">
         Ataskaita sugeneruota Noriūnų Jono Černiaus mokyklos informacinės sistemos<br>
-        {{ dabar.strftime('%Y-%m-%d %H:%M') }}
+        {{ dabar|vietinis_laikas }}
     </div>
 </body>
 </html>

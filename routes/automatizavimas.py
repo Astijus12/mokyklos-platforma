@@ -50,11 +50,12 @@ _PRIMINIMO_OBJEKTAS = {
 
 
 @automatizavimas_bp.app_template_filter("vietinis_laikas")
-def vietinis_laikas(utc_laikas):
-    """Duomenų bazėje laikas saugomas UTC – puslapyje rodomas Lietuvos laikas."""
+def vietinis_laikas(utc_laikas, formatas="%Y-%m-%d %H:%M"):
+    """Duomenų bazėje laikas saugomas UTC – puslapyje rodomas Lietuvos laikas,
+    pvz., {{ s.sukurtas|vietinis_laikas }} arba {{ s.sukurtas|vietinis_laikas('%Y-%m-%d') }}."""
     if utc_laikas is None:
         return ""
-    return utc_laikas.replace(tzinfo=timezone.utc).astimezone(VIETINE_JUOSTA).strftime("%Y-%m-%d %H:%M")
+    return utc_laikas.replace(tzinfo=timezone.utc).astimezone(VIETINE_JUOSTA).strftime(formatas)
 
 
 @automatizavimas_bp.app_template_filter("lt_forma")

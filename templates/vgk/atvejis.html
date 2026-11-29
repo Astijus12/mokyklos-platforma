@@ -60,7 +60,7 @@
             </div>
             <div>
                 <dt class="text-xs text-slate-500 dark:text-slate-400">Užregistruota</dt>
-                <dd class="text-slate-900 dark:text-white tabular-nums">{{ atvejis.sukurta.strftime('%Y-%m-%d') }}</dd>
+                <dd class="text-slate-900 dark:text-white tabular-nums">{{ atvejis.sukurta|vietinis_laikas('%Y-%m-%d') }}</dd>
             </div>
             <div class="sm:col-span-3">
                 <dt class="text-xs text-slate-500 dark:text-slate-400">Kreipimosi priežastis</dt>

@@ -80,7 +80,7 @@
                     </div>
                     <div class="flex-1 min-w-0">
                         <p class="text-sm font-medium text-slate-900 dark:text-white truncate">{{ d.pavadinimas }}</p>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">{{ d.ikeltas.strftime('%Y-%m-%d') }}</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">{{ d.ikeltas|vietinis_laikas('%Y-%m-%d') }}</p>
                     </div>
                     <a href="{{ url_for('diplomas.atsisiusti', diplomo_id=d.id) }}" class="btn-icon-sm">
                         <i data-lucide="download" class="w-3.5 h-3.5"></i>

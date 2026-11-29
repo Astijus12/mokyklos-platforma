@@ -51,7 +51,7 @@
                 <div>
                     <p class="text-sm font-medium text-slate-900 dark:text-white">Aktyvus tokenas yra</p>
                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        Sukurtas: {{ current_user.api_token_data.strftime('%Y-%m-%d %H:%M') }}
+                        Sukurtas: {{ current_user.api_token_data|vietinis_laikas }}
                     </p>
                 </div>
                 <span class="tag tag-brand">

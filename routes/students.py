@@ -10,7 +10,7 @@ from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
 from routes.auth import personalas_required
 
-from models import db, Mokinys, Klase
+from models import db, Mokinys, Klase, utc_dabar
 
 students_bp = Blueprint("students", __name__, url_prefix="/mokiniai")
 
@@ -155,7 +155,8 @@ def detales(mokinio_id):
 def ataskaita(mokinio_id):
     """Spausdinama mokinio ataskaita (PDF per naršyklės Print funkciją)."""
     mokinys = db.get_or_404(Mokinys, mokinio_id)
-    return render_template("students/ataskaita.html", mokinys=mokinys, dabar=datetime.now())
+    # UTC laikas; šablone rodomas Lietuvos laiku (serveris, pvz., Render, veikia UTC juostoje)
+    return render_template("students/ataskaita.html", mokinys=mokinys, dabar=utc_dabar())
 
 
 @students_bp.route("/naujas", methods=["GET", "POST"])
