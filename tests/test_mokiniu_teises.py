@@ -1,13 +1,15 @@
-"""Teisės: mokytojas tvarko tik savo klasės mokinius (kurių klasės vadovas), kitų – tik peržiūri.
+"""Teisės: mokytojas mato ir tvarko tik savo klasės (kurios vadovas jis yra) mokinius,
+kitų klasių ir jų mokinių nemato.
 
-Administratorius tvarko visus mokinius; komisijos pareigos šių teisių nekeičia.
+Administratorius mato ir tvarko visus mokinius; komisijos pareigos šių teisių nekeičia
+(VGK atvejus komisijos nariai mato VGK modulyje).
 """
 import io
 import re
 
 import pytest
 
-from models import Klase, Mokinys, User, db
+from models import Klase, Mokinys, User, VgkAtvejis, db
 
 pytestmark = pytest.mark.integration
 
@@ -69,14 +71,34 @@ class TestMokytojas:
                                       content_type="multipart/form-data").status_code == 403
         assert db.session.get(Mokinys, kitas_mokinys.id).vardas == "Kitas"
 
-    def test_kitos_klases_mokini_mato_be_mygtuku(self, mokytojo_klientas, kitas_mokinys, vaikas):
-        html = mokytojo_klientas.get(f"/mokiniai/{kitas_mokinys.id}").get_data(as_text=True)
-        assert "Kitas Mokinys" in html
-        assert f"/mokiniai/{kitas_mokinys.id}/redaguoti" not in html
-        assert "Mokinio duomenis keičia klasės vadovas (Rasa Vadovė)" in html
+    def test_kitos_klases_ir_jos_mokiniu_nemato(self, mokytojo_klientas, kitas_mokinys, kita_klase, vaikas, klase):
+        assert mokytojo_klientas.get(f"/mokiniai/{kitas_mokinys.id}").status_code == 403
+        assert mokytojo_klientas.get(f"/mokiniai/{kitas_mokinys.id}/ataskaita").status_code == 403
+        assert mokytojo_klientas.get(f"/klases/{kita_klase.id}").status_code == 403
         sarasas = mokytojo_klientas.get("/mokiniai/").get_data(as_text=True)
-        assert f"/mokiniai/{vaikas.id}/redaguoti" in sarasas
-        assert f"/mokiniai/{kitas_mokinys.id}/redaguoti" not in sarasas
+        assert "Vaikaitis" in sarasas and "Kitas Mokinys" not in sarasas
+        assert "8B" not in sarasas  # kitos klasės nėra ir filtre
+        klases = mokytojo_klientas.get("/klases/").get_data(as_text=True)
+        assert f"/klases/{klase.id}" in klases and f"/klases/{kita_klase.id}" not in klases
+        assert "Vaikaitis" in mokytojo_klientas.get("/paieska/?q=Vaikaitis").get_data(as_text=True)
+        assert f"/mokiniai/{kitas_mokinys.id}" not in mokytojo_klientas.get("/paieska/?q=Kitas").get_data(as_text=True)
+        eksportas = mokytojo_klientas.get("/mokiniai/eksportas").get_data(as_text=True)
+        assert "Vaikaitis" in eksportas and "Kitas" not in eksportas
+
+    def test_pradzia_rodo_tik_savo_klase(self, mokytojo_klientas, vaikas, kitas_mokinys):
+        html = mokytojo_klientas.get("/dashboard").get_data(as_text=True)
+        assert re.search(r'Mokiniai</p>\s*<p class="stat-value">1</p>', html)  # mokykloje – 2
+        assert "1 klasėje" in html
+        assert 'href="/klases/nauja"' not in html  # klases kuria tik administratorius
+
+    def test_kreipimasis_tik_del_savo_klases_mokinio(self, mokytojo_klientas, vaikas, kitas_mokinys):
+        forma = mokytojo_klientas.get("/vgk/kreipimasis").get_data(as_text=True)
+        assert f'value="{vaikas.id}"' in forma and "Kitas Mokinys" not in forma
+        html = mokytojo_klientas.post("/vgk/kreipimasis", data={
+            "mokinio_id": kitas_mokinys.id, "priezastis": "Pastebėti mokymosi sunkumai matematikos pamokose."
+        }).get_data(as_text=True)
+        assert "tik dėl savo klasės mokinio" in html
+        assert VgkAtvejis.query.count() == 0
 
     def test_naujas_mokinys_tik_i_savo_klase(self, mokytojo_klientas, klase, kita_klase):
         forma = mokytojo_klientas.get("/mokiniai/naujas").get_data(as_text=True)

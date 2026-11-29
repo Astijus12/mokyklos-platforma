@@ -15,7 +15,7 @@ from models import db, Mokinys, Klase, utc_dabar
 students_bp = Blueprint("students", __name__, url_prefix="/mokiniai")
 
 
-# --- Teisės: mokytojas tvarko tik savo klasės mokinius, kitų – tik peržiūri ---
+# --- Teisės: mokytojas mato ir tvarko tik savo klasės mokinius ---
 
 def _tvarkomos_klases():
     """Klasės, į kurias naudotojas gali įtraukti mokinį (formos pasirinkimui)."""
@@ -26,6 +26,12 @@ def _tvarkomos_klases():
 def _tikrinti_teise(mokinys):
     """Kitos klasės mokinio mokytojas keisti negali – 403."""
     if not current_user.gali_tvarkyti_mokini(mokinys):
+        abort(403)
+
+
+def _tikrinti_matomuma(mokinys):
+    """Kitos klasės mokinio mokytojas nemato – 403."""
+    if not current_user.mato_mokini(mokinys):
         abort(403)
 
 
@@ -69,7 +75,7 @@ def saraso():
     paieska = request.args.get("paieska", "").strip()
     klases_id = request.args.get("klases_id", type=int)
 
-    query = Mokinys.query
+    query = current_user.matomi_mokiniai()
     if paieska:
         like = f"%{paieska}%"
         query = query.filter(
@@ -79,7 +85,7 @@ def saraso():
         query = query.filter_by(klases_id=klases_id)
 
     mokiniai = query.order_by(Mokinys.pavarde, Mokinys.vardas).all()
-    klases = Klase.query.order_by(Klase.pavadinimas).all()
+    klases = current_user.matomos_klases().order_by(Klase.pavadinimas).all()
 
     return render_template(
         "students/list.html",
@@ -96,7 +102,7 @@ def eksportas_csv():
     """Mokinių sąrašo eksportas į CSV failą."""
     klases_id = request.args.get("klases_id", type=int)
 
-    query = Mokinys.query
+    query = current_user.matomi_mokiniai()
     if klases_id:
         query = query.filter_by(klases_id=klases_id)
 
@@ -147,6 +153,7 @@ def eksportas_csv():
 def detales(mokinio_id):
     """Detalus mokinio puslapis."""
     mokinys = db.get_or_404(Mokinys, mokinio_id)
+    _tikrinti_matomuma(mokinys)
     return render_template("students/detail.html", mokinys=mokinys)
 
 
@@ -155,6 +162,7 @@ def detales(mokinio_id):
 def ataskaita(mokinio_id):
     """Spausdinama mokinio ataskaita (PDF per naršyklės Print funkciją)."""
     mokinys = db.get_or_404(Mokinys, mokinio_id)
+    _tikrinti_matomuma(mokinys)
     # UTC laikas; šablone rodomas Lietuvos laiku (serveris, pvz., Render, veikia UTC juostoje)
     return render_template("students/ataskaita.html", mokinys=mokinys, dabar=utc_dabar())
 
@@ -271,7 +279,7 @@ def eksportas_pasirinktu():
     if not ids:
         return redirect(url_for("students.saraso"))
 
-    mokiniai = Mokinys.query.filter(Mokinys.id.in_(ids)).order_by(
+    mokiniai = current_user.matomi_mokiniai().filter(Mokinys.id.in_(ids)).order_by(
         Mokinys.pavarde, Mokinys.vardas
     ).all()
 
@@ -312,7 +320,7 @@ def eksportas_xlsx():
     from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 
     klases_id = request.args.get("klases_id", type=int)
-    query = Mokinys.query
+    query = current_user.matomi_mokiniai()
     if klases_id:
         query = query.filter_by(klases_id=klases_id)
     mokiniai = query.order_by(Mokinys.pavarde, Mokinys.vardas).all()

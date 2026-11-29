@@ -96,6 +96,17 @@ def _darbuotojai():
             .order_by(User.pavarde, User.vardas).all())
 
 
+def _gali_kreiptis_del(mokinys):
+    """Komisijos nariai ir administratorius kreipiasi dėl bet kurio mokinio, kiti mokytojai –
+    tik dėl savo klasės mokinių (mokytojas mato tik savo klasę)."""
+    return current_user.gali_matyti_vgk or current_user.mato_mokini(mokinys)
+
+
+def _kreipimosi_klases():
+    uzklausa = Klase.query if current_user.gali_matyti_vgk else current_user.matomos_klases()
+    return uzklausa.order_by(Klase.pavadinimas).all()
+
+
 # --- Kreipimasis ir mano puslapiai (visiems darbuotojams) --------------------------
 
 @vgk_bp.route("/kreipimasis", methods=["GET", "POST"])
@@ -105,6 +116,8 @@ def kreipimasis():
     if request.method == "POST":
         mokinys = db.session.get(Mokinys, request.form.get("mokinio_id", type=int) or 0)
         try:
+            if mokinys is not None and not _gali_kreiptis_del(mokinys):
+                raise VgkKlaida("Kreipimąsi galite pateikti tik dėl savo klasės mokinio.")
             atvejis = pateikti_kreipimasi(current_user, mokinys, request.form.get("priezastis"))
         except VgkKlaida as klaida:
             db.session.rollback()
@@ -113,7 +126,7 @@ def kreipimasis():
             registruoti("vgk_kreipimasis", "vgk_atvejis", atvejis.id, f"Pateiktas kreipimasis nr. {atvejis.numeris}")
             flash(f"Kreipimasis nr. {atvejis.numeris} užregistruotas, komisijos pirmininkui pranešta.", "success")
             return redirect(url_for("vgk.mano_kreipimaisi"))
-    klases = Klase.query.order_by(Klase.pavadinimas).all()
+    klases = _kreipimosi_klases()
     return render_template("vgk/kreipimasis.html", klases=klases,
                            pasirinktas=request.args.get("mokinio_id", type=int))
 

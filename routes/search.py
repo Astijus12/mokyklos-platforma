@@ -1,6 +1,6 @@
 """Globali paieška - ieško mokinių, klasių, diplomų ir skelbimų."""
 from flask import Blueprint, render_template, request
-from flask_login import login_required
+from flask_login import current_user, login_required
 from routes.auth import personalas_required
 
 from models import Mokinys, Klase, Diplomas, Skelbimas
@@ -23,8 +23,9 @@ def index():
     if uzklausa and len(uzklausa) >= 2:
         like = f"%{uzklausa}%"
 
+        # Mokytojas randa tik savo klasės mokinius ir savo klases
         rezultatai["mokiniai"] = (
-            Mokinys.query.filter(
+            current_user.matomi_mokiniai().filter(
                 (Mokinys.vardas.ilike(like))
                 | (Mokinys.pavarde.ilike(like))
                 | (Mokinys.email.ilike(like))
@@ -37,7 +38,7 @@ def index():
         )
 
         rezultatai["klases"] = (
-            Klase.query.filter(Klase.pavadinimas.ilike(like))
+            current_user.matomos_klases().filter(Klase.pavadinimas.ilike(like))
             .order_by(Klase.pavadinimas)
             .limit(10)
             .all()

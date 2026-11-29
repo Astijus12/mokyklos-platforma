@@ -1,5 +1,5 @@
 """Klasių valdymo puslapiai."""
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask import Blueprint, abort, render_template, request, redirect, url_for, flash
 from flask_login import login_required
 from routes.auth import personalas_required, current_user
 
@@ -12,7 +12,7 @@ classes_bp = Blueprint("classes", __name__, url_prefix="/klases")
 @classes_bp.route("/")
 @personalas_required
 def saraso():
-    klases = Klase.query.order_by(Klase.pavadinimas).all()
+    klases = current_user.matomos_klases().order_by(Klase.pavadinimas).all()
     return render_template("classes/list.html", klases=klases)
 
 
@@ -20,6 +20,8 @@ def saraso():
 @personalas_required
 def detales(klases_id):
     klase = db.get_or_404(Klase, klases_id)
+    if not current_user.yra_administratorius and klase.vadovo_id != current_user.id:
+        abort(403)  # mokytojas mato tik savo klasę
     mokiniai = (
         Mokinys.query.filter_by(klases_id=klases_id)
         .order_by(Mokinys.pavarde, Mokinys.vardas)

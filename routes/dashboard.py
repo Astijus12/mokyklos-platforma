@@ -37,21 +37,24 @@ def _amziaus_grupe(mokinys, siandien):
 @dashboard_bp.route("/dashboard")
 @personalas_required
 def index():
-    visi_mokiniai = Mokinys.query.all()
+    # Mokytojas mato tik savo klasės (kurių jis vadovas) duomenis, administratorius – visos mokyklos
+    visi_mokiniai = current_user.matomi_mokiniai().all()
+    klases = current_user.matomos_klases().order_by(Klase.pavadinimas).all()
     siandien = date.today()
+    # VGK atvejai – visos mokyklos, bet kortelę mato tik komisijos nariai ir administratorius
+    vgk_mokiniai = Mokinys.query.all() if current_user.gali_matyti_vgk else []
 
     statistika = {
         "vartotoju": User.query.count(),
-        "klasiu": Klase.query.count(),
+        "klasiu": len(klases),
         "mokiniu": len(visi_mokiniai),
         "diplomu": Diplomas.query.count(),
         "skelbimu": Skelbimas.query.count(),
         "autobusas": sum(1 for m in visi_mokiniai if m.mokyklos_autobusas),
-        "geroves_komisija": sum(1 for m in visi_mokiniai if m.geroves_komisija),
+        "geroves_komisija": sum(1 for m in vgk_mokiniai if m.geroves_komisija),
         "tevu": User.query.filter_by(role="tevas").count(),
     }
 
-    klases = Klase.query.order_by(Klase.pavadinimas).all()
     klasiu_diagrama = {
         "pavadinimai": [k.pavadinimas for k in klases],
         "mokiniu_skaiciai": [k.mokiniu_skaicius for k in klases],

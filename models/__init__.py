@@ -152,9 +152,9 @@ class User(UserMixin, db.Model):
 
     @property
     def tvarkomu_klasiu_ids(self):
-        """Klasės, kurių mokinius naudotojas gali kurti, redaguoti ir šalinti:
+        """Klasės, kurias naudotojas mato ir kurių mokinius gali kurti, redaguoti ir šalinti:
         administratorius – visas, mokytojas – tik tas, kurių jis yra klasės vadovas.
-        Kitų klasių mokinių duomenis mokytojas gali tik peržiūrėti."""
+        Kitų klasių ir jų mokinių mokytojas nemato."""
         uzklausa = db.session.query(Klase.id)
         if not self.yra_administratorius:
             uzklausa = uzklausa.filter(Klase.vadovo_id == self.id)
@@ -163,6 +163,24 @@ class User(UserMixin, db.Model):
     def gali_tvarkyti_mokini(self, mokinys):
         """Ar naudotojas gali redaguoti ir šalinti mokinį bei keisti jo nuotrauką."""
         return self.yra_administratorius or mokinys.klases_id in self.tvarkomu_klasiu_ids
+
+    def mato_mokini(self, mokinys):
+        """Ar naudotojas mato mokinio duomenis: administratorius – visus, mokytojas – tik savo klasės."""
+        return self.yra_administratorius or mokinys.klases_id in self.tvarkomu_klasiu_ids
+
+    def matomi_mokiniai(self):
+        """Mokinių užklausa sąrašams, paieškai, eksportui ir pradžios puslapiui."""
+        uzklausa = Mokinys.query
+        if not self.yra_administratorius:
+            uzklausa = uzklausa.filter(Mokinys.klases_id.in_(list(self.tvarkomu_klasiu_ids)))
+        return uzklausa
+
+    def matomos_klases(self):
+        """Klasių užklausa: administratorius – visos, mokytojas – tik tos, kurių jis vadovas."""
+        uzklausa = Klase.query
+        if not self.yra_administratorius:
+            uzklausa = uzklausa.filter(Klase.vadovo_id == self.id)
+        return uzklausa
 
 
 class Klase(db.Model):
