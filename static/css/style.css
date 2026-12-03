@@ -2090,3 +2090,86 @@ input.lt-laikas {
 .dark .flatpickr-time .flatpickr-am-pm:hover {
     background: #334155;
 }
+
+/* ============================================
+   FONO NUOTRAUKOS (Noriūnų vaizdai)
+   Duomenys – services/fono_nuotraukos.py, šaltiniai – static/img/fonas/SALTINIAI.md
+   ============================================ */
+/* Nuotrauka dengiama 82 % neperšviečiamu sluoksniu (šviesiame režime slate-50, tamsiame slate-950).
+   Dydis apskaičiuotas pagal tamsiausią ir šviesiausią kiekvienos nuotraukos tašką: tekstas slate-600,
+   o tamsiame režime slate-400, ant jos išlaiko ≥ 4.5:1 kontrastą (WCAG 2.1 AA). */
+.fono-nuotrauka {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: rgb(248 250 252);
+    background-image:
+        linear-gradient(rgb(248 250 252 / 0.82), rgb(248 250 252 / 0.82)),
+        var(--fono-nuotrauka);
+    background-size: cover;
+    background-position: var(--fono-pozicija, center);
+    background-repeat: no-repeat;
+}
+
+.dark .fono-nuotrauka {
+    background-color: rgb(2 6 23);
+    background-image:
+        linear-gradient(rgb(2 6 23 / 0.82), rgb(2 6 23 / 0.82)),
+        var(--fono-nuotrauka);
+}
+
+/* Šoninis meniu (15rem) nuotraukos neuždengia – ji užpildo tik turinio sritį */
+@media (min-width: 768px) {
+    .fono-nuotrauka.su-sonine {
+        left: 15rem;
+    }
+}
+
+/* Antrinis tekstas (slate-500), esantis tiesiai ant nuotraukos, šviesiame režime patamsinamas iki
+   slate-600, nes slate-500 ant nuotraukos nesiektų 4.5:1. Kortelėse (baltame fone) spalva nekeičiama.
+   :where() ir elementų sąrašas palieka mažą specifiškumą, todėl hover:text-… klasės veikia toliau. */
+:where(html:not(.dark) .su-fonu .turinys) :is(p, span, a, div, i, svg, h2, h3, li, dt, dd, label, small, time, code, button).text-slate-500 {
+    color: rgb(71 85 105);
+}
+
+:where(html:not(.dark) .su-fonu .turinys :is(.card, .bg-white, .quick-action, .stat-card)) :is(p, span, a, div, i, svg, h2, h3, li, dt, dd, label, small, time, code, button).text-slate-500 {
+    color: rgb(100 116 139);
+}
+
+/* Prisijungimo puslapis: kairysis skydelis su mokyklos nuotrauka. Nuotrauka padidinta ir prilyginta
+   apačiai, todėl pastatas matomas viršutinėje pusėje, o tekstas apačioje lieka ant tamsaus sluoksnio. */
+.prisijungimo-nuotrauka {
+    background-repeat: no-repeat;
+    background-size: auto 145%;
+    background-position: 42% 100%;
+}
+
+.prisijungimo-sluoksnis {
+    background: linear-gradient(to bottom,
+        rgb(76 5 25 / 0.25) 0%,
+        rgb(76 5 25 / 0.42) 30%,
+        rgb(76 5 25 / 0.84) 50%,
+        rgb(76 5 25 / 0.90) 100%);
+}
+
+/* Telefone – nuotraukos juosta virš prisijungimo formos */
+.prisijungimo-juosta {
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: 45% 50%;
+}
+
+/* Kas nori didesnio kontrasto arba naudoja priverstines spalvas – fonas be nuotraukos */
+@media (prefers-contrast: more), (forced-colors: active) {
+    .fono-nuotrauka {
+        display: none;
+    }
+}
+
+@media print {
+    .fono-nuotrauka,
+    .fono-saltinis {
+        display: none !important;
+    }
+}

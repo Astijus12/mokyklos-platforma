@@ -1,3 +1,4 @@
+{% from "_nuotraukos_saltinis.html" import nuotraukos_saltinis -%}
 <!DOCTYPE html>
 <html lang="lt" class="">
 <head>
@@ -48,8 +49,14 @@
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
-<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 font-sans"
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 font-sans{% if fonas %} su-fonu{% endif %}"
       {% if current_user.is_authenticated %}data-role="{{ current_user.role }}"{% endif %}>
+
+{# Fono nuotrauka (Noriūnų vaizdai, kasdien kita) – services/fono_nuotraukos.py, stilius – style.css #}
+{% if fonas %}
+<div class="fono-nuotrauka{% if current_user.is_authenticated %} su-sonine{% endif %}" aria-hidden="true"
+     style="--fono-nuotrauka: url('{{ url_for('static', filename=fonas.failas) }}'); --fono-pozicija: {{ fonas.pozicija }};"></div>
+{% endif %}
 
 {% if current_user.is_authenticated %}
 <div class="flex min-h-screen">
@@ -322,7 +329,7 @@
             {% block breadcrumbs %}{% endblock %}
         </header>
 
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-6">
+        <div class="turinys max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-6">
 
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}
@@ -338,6 +345,12 @@
             {% endwith %}
 
             {% block content %}{% endblock %}
+
+            {% if fonas %}
+            <p class="fono-saltinis mt-10 text-right text-[11px] leading-snug text-slate-600 dark:text-slate-400">
+                {{ nuotraukos_saltinis(fonas, "Fono nuotrauka") }}
+            </p>
+            {% endif %}
         </div>
     </main>
 </div>
@@ -351,8 +364,13 @@
             </div>
         {% endif %}
     {% endwith %}
-    <main>
+    <main class="turinys min-h-screen flex flex-col">
     {% block auth_content %}{% endblock %}
+    {% if fonas %}
+    <p class="fono-saltinis px-4 pb-3 text-center text-[11px] leading-snug text-slate-600 dark:text-slate-400">
+        {{ nuotraukos_saltinis(fonas, "Fono nuotrauka") }}
+    </p>
+    {% endif %}
     </main>
 {% endif %}
 

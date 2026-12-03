@@ -29,6 +29,7 @@ from routes.automatizavimas import automatizavimas_bp
 from routes.dokumentai import dokumentai_bp
 from routes.vgk import vgk_bp
 from routes.importas import importas_bp
+from services.fono_nuotraukos import MOKYKLOS_NUOTRAUKA, dienos_fonas
 
 
 limiter = Limiter(
@@ -118,6 +119,11 @@ def create_app(config_class=Config):
     app.register_blueprint(dokumentai_bp)
     app.register_blueprint(vgk_bp)
     app.register_blueprint(importas_bp)
+
+    @app.context_processor
+    def fono_nuotraukos():
+        """Šablonams: šios dienos fono nuotrauka ir mokyklos nuotrauka prisijungimo puslapiui."""
+        return {"fonas": dienos_fonas(), "mokyklos_nuotrauka": MOKYKLOS_NUOTRAUKA}
 
     @app.errorhandler(404)
     def handle_404(e):
