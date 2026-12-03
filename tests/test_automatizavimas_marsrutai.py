@@ -17,6 +17,8 @@ from models import (
     VeiklosZurnalas,
     db,
 )
+from routes.automatizavimas import SRITYS, ivykio_sritis
+from services.ivykiai import IVYKIU_TIPAI
 
 pytestmark = pytest.mark.integration
 
@@ -60,6 +62,10 @@ class TestPrieiga:
         assert "/login" in atsakymas.headers["Location"]
 
 
+def test_kiekvienas_ivykis_turi_filtro_sriti():
+    assert {ivykio_sritis(kodas) for kodas in IVYKIU_TIPAI} == set(SRITYS)
+
+
 class TestTaisykliuPuslapis:
     def test_sarasas_kaip_makete(self, prisijunges_admin, numatytosios_taisykles):
         html = _html(prisijunges_admin.get("/automatizavimas/"))
@@ -73,13 +79,19 @@ class TestTaisykliuPuslapis:
         assert "Siuntimo žurnalas (paskutinės 24 val.)" in html
         assert html.count('role="switch"') == 19
 
-    def test_filtras_pagal_ivyki(self, prisijunges_admin, numatytosios_taisykles):
-        tipas = "skelbimas_paskelbtas"
-        tinka = AutomatizavimoTaisykle.query.filter_by(ivykio_tipas=tipas).count()
-        visos = AutomatizavimoTaisykle.query.count()
-        html = _html(prisijunges_admin.get(f"/automatizavimas/?ivykis={tipas}"))
-        assert html.count('role="switch"') == tinka
-        assert f"Rodoma {tinka} iš {visos}." in html
+    def test_filtre_sritys_vietoj_ivykiu(self, prisijunges_admin, numatytosios_taisykles):
+        html = _html(prisijunges_admin.get("/automatizavimas/"))
+        for pavadinimas in SRITYS.values():
+            assert f">{pavadinimas}</option>" in html
+        assert ">Pateiktas pažymos prašymas</option>" not in html
+
+    def test_filtras_pagal_sriti(self, prisijunges_admin, numatytosios_taisykles):
+        vgk = [t for t in AutomatizavimoTaisykle.query.all()
+               if ivykio_sritis(t.ivykio_tipas) == "vgk"]
+        assert 0 < len(vgk) < 19
+        html = _html(prisijunges_admin.get("/automatizavimas/?sritis=vgk"))
+        assert html.count('role="switch"') == len(vgk)
+        assert f"Rodoma {len(vgk)} iš 19." in html
         assert "19 taisyklių" in html
 
     def test_filtras_pagal_busena(self, prisijunges_admin, numatytosios_taisykles):
@@ -90,13 +102,18 @@ class TestTaisykliuPuslapis:
         assert "15 aktyvių" in html
 
     def test_filtras_be_rezultatu(self, prisijunges_admin, numatytosios_taisykles):
-        tipas = "skelbimas_paskelbtas"
-        for t in AutomatizavimoTaisykle.query.filter_by(ivykio_tipas=tipas).all():
-            t.aktyvi = False
+        for t in AutomatizavimoTaisykle.query.all():
+            if ivykio_sritis(t.ivykio_tipas) == "pazymos":
+                t.aktyvi = False
         db.session.commit()
-        html = _html(prisijunges_admin.get(f"/automatizavimas/?ivykis={tipas}&busena=aktyvios"))
+        html = _html(prisijunges_admin.get("/automatizavimas/?sritis=pazymos&busena=aktyvios"))
         assert html.count('role="switch"') == 0
         assert "Pagal pasirinktą filtrą taisyklių nėra" in html
+
+    def test_nezinomas_filtras_rodo_visas(self, prisijunges_admin, numatytosios_taisykles):
+        html = _html(prisijunges_admin.get("/automatizavimas/?sritis=nera&busena=nera"))
+        assert html.count('role="switch"') == 19
+        assert "Rodoma 19 iš 19." not in html
 
     def test_meniu_grupe_procesai(self, prisijunges_admin):
         html = _html(prisijunges_admin.get("/dashboard"))

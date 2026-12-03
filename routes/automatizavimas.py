@@ -48,6 +48,26 @@ _PRIMINIMO_OBJEKTAS = {
     "priemones_terminas_artejantis": "termino",
 }
 
+# Taisyklių filtro sritys: 19 įvykių tipų sugrupuoti į 4 sritis pagal objekto tipą,
+# kad filtre nebūtų per daug pasirinkimų
+SRITYS = {
+    "skelbimai": "Skelbimai ir renginiai",
+    "vgk": "Vaiko gerovės komisija",
+    "pazymos": "Pažymos",
+    "administravimas": "Administravimas",
+}
+_OBJEKTO_SRITIS = {
+    "skelbimas": "skelbimai",
+    "renginys": "skelbimai",
+    "vgk_atvejis": "vgk",
+    "vgk_posedis": "vgk",
+    "vgk_priemone": "vgk",
+    "pazymos_prasymas": "pazymos",
+    "importo_sesija": "administravimas",
+    "naudotojas": "administravimas",
+    "suvestine": "administravimas",
+}
+
 
 @automatizavimas_bp.app_template_filter("vietinis_laikas")
 def vietinis_laikas(utc_laikas, formatas="%Y-%m-%d %H:%M"):
@@ -93,19 +113,29 @@ def gaveju_pavadinimas(kodas):
     return grupe.pavadinimas if grupe else kodas
 
 
+def ivykio_sritis(ivykio_tipas):
+    """Filtro sritis, kuriai priklauso įvykio tipas, pvz., „vgk“ (None – nežinomas tipas)."""
+    tipas = IVYKIU_TIPAI.get(ivykio_tipas)
+    return _OBJEKTO_SRITIS.get(tipas.objekto_tipas) if tipas else None
+
+
 # --- Taisyklės (FR-A01) ---------------------------------------------------------------
 
 @automatizavimas_bp.route("/")
 @admin_required
 def taisykles():
     pasirinkti = {
-        "ivykis": request.args.get("ivykis", ""),
+        "sritis": request.args.get("sritis", ""),
         "busena": request.args.get("busena", ""),
     }
+    if pasirinkti["sritis"] not in SRITYS:
+        pasirinkti["sritis"] = ""
+    if pasirinkti["busena"] not in ("aktyvios", "isjungtos"):
+        pasirinkti["busena"] = ""
     visos = AutomatizavimoTaisykle.query.order_by(AutomatizavimoTaisykle.id).all()
     rodomos = visos
-    if pasirinkti["ivykis"] in IVYKIU_TIPAI:
-        rodomos = [t for t in rodomos if t.ivykio_tipas == pasirinkti["ivykis"]]
+    if pasirinkti["sritis"]:
+        rodomos = [t for t in rodomos if ivykio_sritis(t.ivykio_tipas) == pasirinkti["sritis"]]
     if pasirinkti["busena"] == "aktyvios":
         rodomos = [t for t in rodomos if t.aktyvi]
     elif pasirinkti["busena"] == "isjungtos":
@@ -124,7 +154,7 @@ def taisykles():
         aktyviu=sum(1 for t in visos if t.aktyvi),
         statistika=statistika,
         pasirinkti=pasirinkti,
-        ivykiu_tipai=IVYKIU_TIPAI,
+        sritys=SRITYS,
     )
 
 

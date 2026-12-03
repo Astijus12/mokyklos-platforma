@@ -24,12 +24,12 @@
 
 <div class="card mb-4">
     <form method="GET" class="p-3 flex flex-wrap gap-2 items-end">
-        <div class="flex-1 min-w-[14rem]">
-            <label for="ivykis" class="form-label">Įvykis</label>
-            <select id="ivykis" name="ivykis" class="form-input">
-                <option value="">Visi</option>
-                {% for kodas, tipas in ivykiu_tipai.items() %}
-                <option value="{{ kodas }}" {% if pasirinkti.ivykis == kodas %}selected{% endif %}>{{ tipas.pavadinimas }}</option>
+        <div class="min-w-[14rem]">
+            <label for="sritis" class="form-label">Sritis</label>
+            <select id="sritis" name="sritis" class="form-input">
+                <option value="">Visos</option>
+                {% for kodas, pavadinimas in sritys.items() %}
+                <option value="{{ kodas }}" {% if pasirinkti.sritis == kodas %}selected{% endif %}>{{ pavadinimas }}</option>
                 {% endfor %}
             </select>
         </div>
@@ -43,7 +43,7 @@
         </div>
         <button type="submit" class="btn-primary">Rodyti</button>
     </form>
-    {% if pasirinkti.ivykis or pasirinkti.busena %}
+    {% if pasirinkti.sritis or pasirinkti.busena %}
     <p class="px-4 pb-3 -mt-1 text-sm text-slate-500 dark:text-slate-400">
         Rodoma {{ eilutes|length }} iš {{ visu_viso }}.
         <a href="{{ url_for('automatizavimas.taisykles') }}" class="underline">Rodyti visas</a>
