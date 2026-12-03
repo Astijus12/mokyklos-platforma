@@ -1,8 +1,10 @@
 # Fono nuotraukų šaltiniai
 
 Visos nuotraukos paimtos iš Wikimedia Commons, jų licencijos laisvos (CC BY, CC BY-SA).
-Licencijos leidžia nuotraukas naudoti ir keisti, jei nurodomas autorius, licencija ir
-pakeitimai. Sistemoje šie duomenys rodomi puslapio apačioje (`services/fono_nuotraukos.py`).
+Licencijos leidžia nuotraukas naudoti ir keisti, jei nurodomas autorius, licencija ir tai,
+kad nuotrauka pakeista. Sistemoje puslapio apačioje rodomas nuotraukos pavadinimas, autorius
+ir licencija (`services/fono_nuotraukos.py`); sulietos fono nuotraukos pažymėtos žodžiais
+„Fonas pagal nuotrauką“. Kokie pakeitimai atlikti, nurodyta lentelėje.
 Pagal CC BY-SA pakeistos nuotraukos platinamos ta pačia licencija.
 
 | Failas | Nuotrauka | Autorius | Licencija | Pakeitimai |

@@ -22,7 +22,7 @@ class TestNuotraukuDuomenys:
 
     def test_licencija_reikalauja_autoriaus_ir_saltinio(self):
         for nuotrauka in (MOKYKLOS_NUOTRAUKA, *FONO_NUOTRAUKOS):
-            assert nuotrauka.autorius and nuotrauka.pavadinimas and nuotrauka.pakeitimai
+            assert nuotrauka.autorius and nuotrauka.pavadinimas
             assert nuotrauka.licencija.startswith("CC BY")
             assert nuotrauka.licencijos_nuoroda.startswith("https://creativecommons.org/licenses/")
             assert nuotrauka.saltinis.startswith("https://commons.wikimedia.org/wiki/File:")
@@ -42,6 +42,7 @@ class TestPuslapiai:
         html = client.get("/login").get_data(as_text=True)
         assert "/static/img/fonas/mokykla.webp" in html
         assert "Dombrelis" in html and "CC BY-SA 3.0" in html
+        assert "sumažinta" not in html  # techninio pakeitimo (sumažinimo) nurodyti nereikia
         assert "fono-nuotrauka" not in html
         assert "su-fonu" not in html
 
@@ -51,19 +52,20 @@ class TestPuslapiai:
         assert 'class="fono-nuotrauka su-sonine"' in html
         assert f"/static/{fonas.failas}" in html
         assert "su-fonu" in html and 'class="turinys ' in html
-        assert "Fono nuotrauka:" in html and fonas.autorius in html and fonas.licencija in html
+        assert "Fonas pagal nuotrauką:" in html and fonas.autorius in html and fonas.licencija in html
+        assert "sulieta" not in html  # pakeitimų sąrašas eilutėje nerodomas
 
     def test_tevu_portale_irgi_fonas(self, prisijunges_tevas):
         html = prisijunges_tevas.get("/tevams/").get_data(as_text=True)
         assert f"/static/{dienos_fonas().failas}" in html
-        assert "Fono nuotrauka:" in html
+        assert "Fonas pagal nuotrauką:" in html
 
     def test_klaidos_puslapis_neprisijungus_su_fonu(self, client):
         r = client.get("/tokio-puslapio-nera")
         html = r.get_data(as_text=True)
         assert r.status_code == 404
         assert 'class="fono-nuotrauka"' in html
-        assert "Fono nuotrauka:" in html
+        assert "Fonas pagal nuotrauką:" in html
         assert "bg-slate-50 dark:bg-slate-950 p-4" not in html
 
     def test_nuotrauka_is_savo_serverio_ir_csp_nekeistas(self, client):

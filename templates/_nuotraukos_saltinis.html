@@ -1,7 +1,8 @@
-{# Nuotraukos autorius, licencija ir pakeitimai – to reikalauja CC BY / CC BY-SA licencijos.
-   Duomenys – services/fono_nuotraukos.py, šaltiniai – static/img/fonas/SALTINIAI.md #}
+{# Nuotraukos pavadinimas, autorius ir licencija – to reikalauja CC BY / CC BY-SA licencijos.
+   Kad fono nuotrauka pakeista (sulieta), nurodo pradžios žodžiai „Fonas pagal nuotrauką“ (base.html);
+   kokie pakeitimai atlikti – static/img/fonas/SALTINIAI.md. Duomenys – services/fono_nuotraukos.py #}
 {% macro nuotraukos_saltinis(nuotrauka, pradzia="Nuotrauka") -%}
 {{ pradzia }}: <a href="{{ nuotrauka.saltinis }}" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 hover:no-underline">{{ nuotrauka.pavadinimas }}</a>,
 {{ nuotrauka.autorius }}, <a href="{{ nuotrauka.licencijos_nuoroda }}" target="_blank" rel="license noopener noreferrer" class="underline underline-offset-2 hover:no-underline whitespace-nowrap">{{ nuotrauka.licencija }}</a>,
-Wikimedia Commons{% if nuotrauka.pakeitimai %} ({{ nuotrauka.pakeitimai }}){% endif %}
+Wikimedia Commons
 {%- endmacro %}
