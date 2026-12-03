@@ -315,7 +315,9 @@ class TestPuslapiaiIrTeises:
         db.session.commit()
         self._prisijungti(client, narys, "slaptas123")
         assert client.get(f"/vgk/atvejai/{atvejis.id}").status_code == 200
-        assert client.get("/vgk/posedziai/naujas").status_code == 403
+        atsakymas = client.get("/vgk/posedziai/naujas")
+        assert atsakymas.status_code == 403
+        assert "Grįžti atgal" in atsakymas.get_data(as_text=True)  # kaip 404 puslapyje
 
     def test_atvejo_kortele_kaip_makete_ir_zurnalas(self, client, pirmininke, atvejis):
         self._prisijungti(client, pirmininke, "slaptas123")
@@ -430,3 +432,13 @@ class TestPuslapiaiIrTeises:
         self._prisijungti(client, mokytojas, "mokytojas123")
         html = client.get("/dashboard").get_data(as_text=True)
         assert "Vaiko gerovės komisija" in html and "/vgk/mano-kreipimaisi" in html
+
+    def test_mano_priemones_grizimo_nuoroda_pagal_role(self, client, mokytojas, pirmininke):
+        self._prisijungti(client, mokytojas, "mokytojas123")  # ne komisijos narys
+        html = client.get("/vgk/mano-priemones").get_data(as_text=True)
+        assert 'href="/vgk/mano-kreipimaisi"' in html and "</i>Mano kreipimaisi" in html
+        client.get("/logout")
+
+        self._prisijungti(client, pirmininke, "slaptas123")  # komisijos narė – kaip meniu punktas
+        html = client.get("/vgk/mano-priemones").get_data(as_text=True)
+        assert 'href="/vgk/"' in html and "</i>Visi atvejai" in html

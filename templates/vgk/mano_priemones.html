@@ -3,6 +3,12 @@
 {% block title %}Mano priemonės{% endblock %}
 
 {% block content %}
+<div class="mb-4">
+    <a href="{{ url_for('vgk.atvejai') if current_user.gali_matyti_vgk else url_for('vgk.mano_kreipimaisi') }}" class="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 inline-flex items-center gap-1">
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5" aria-hidden="true"></i>{{ 'Visi atvejai' if current_user.gali_matyti_vgk else 'Mano kreipimaisi' }}
+    </a>
+</div>
+
 <div class="mb-5">
     <h1 class="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">Mano priemonės</h1>
     <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Vaiko gerovės komisijos jums paskirtos priemonės ir jų terminai</p>
