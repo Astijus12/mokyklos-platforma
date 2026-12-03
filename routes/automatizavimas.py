@@ -98,19 +98,33 @@ def gaveju_pavadinimas(kodas):
 @automatizavimas_bp.route("/")
 @admin_required
 def taisykles():
+    pasirinkti = {
+        "ivykis": request.args.get("ivykis", ""),
+        "busena": request.args.get("busena", ""),
+    }
     visos = AutomatizavimoTaisykle.query.order_by(AutomatizavimoTaisykle.id).all()
+    rodomos = visos
+    if pasirinkti["ivykis"] in IVYKIU_TIPAI:
+        rodomos = [t for t in rodomos if t.ivykio_tipas == pasirinkti["ivykis"]]
+    if pasirinkti["busena"] == "aktyvios":
+        rodomos = [t for t in rodomos if t.aktyvi]
+    elif pasirinkti["busena"] == "isjungtos":
+        rodomos = [t for t in rodomos if not t.aktyvi]
     eilutes = [{
         "taisykle": t,
         "ivykis": ivykio_aprasymas(t),
         "gavejai": gaveju_pavadinimas(t.gavejai),
         "kanalai": [(k, KANALAI.get(k, k)) for k in t.kanalu_sarasas],
-    } for t in visos]
+    } for t in rodomos]
     statistika = PranesimuEile().statistika(utc_dabar() - timedelta(hours=24))
     return render_template(
         "automatizavimas/taisykles.html",
         eilutes=eilutes,
+        visu_viso=len(visos),
         aktyviu=sum(1 for t in visos if t.aktyvi),
         statistika=statistika,
+        pasirinkti=pasirinkti,
+        ivykiu_tipai=IVYKIU_TIPAI,
     )
 
 

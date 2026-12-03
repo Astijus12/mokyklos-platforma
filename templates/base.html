@@ -185,7 +185,7 @@
             <a href="{{ url_for('automatizavimas.taisykles') }}"
                class="nav-link {% if active.startswith('automatizavimas') and active != 'automatizavimas.mano_nustatymai' %}nav-link-active{% endif %}">
                 <i data-lucide="workflow" class="w-4 h-4"></i>
-                <span>Automatizavimas</span>
+                <span>Pranešimų taisyklės</span>
             </a>
             {% endif %}
 
@@ -533,7 +533,7 @@
         { grupe: 'Administravimas', pavadinimas: 'Naujas vartotojas', aprasymas: 'Sukurti mokytojo ar tėvo paskyrą', ikona: 'user-plus', url: '{{ url_for("users.naujas") }}' },
         { grupe: 'Administravimas', pavadinimas: 'Veiklos žurnalas', aprasymas: 'Sistemos vartotojų veikla', ikona: 'history', url: '{{ url_for("audit.zurnalas") }}' },
         { grupe: 'Administravimas', pavadinimas: 'Sąsajos dokumentacija', aprasymas: 'Programinės sąsajos aprašymas', ikona: 'book-open', url: '{{ url_for("api_docs.api") }}' },
-        { grupe: 'Procesai', pavadinimas: 'Automatizavimo taisyklės', aprasymas: 'Kada, kam ir kaip pranešti', ikona: 'workflow', url: '{{ url_for("automatizavimas.taisykles") }}' },
+        { grupe: 'Procesai', pavadinimas: 'Pranešimų taisyklės', aprasymas: 'Kada, kam ir kaip pranešti', ikona: 'workflow', url: '{{ url_for("automatizavimas.taisykles") }}' },
         { grupe: 'Procesai', pavadinimas: 'Pranešimų šablonai', aprasymas: 'El. laiškų tekstai', ikona: 'file-text', url: '{{ url_for("automatizavimas.sablonai") }}' },
         { grupe: 'Procesai', pavadinimas: 'Siuntimo žurnalas', aprasymas: 'Išsiųsti ir nepavykę pranešimai', ikona: 'mail-check', url: '{{ url_for("automatizavimas.zurnalas") }}' },
         {% endif %}

@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 
-{% block title %}Automatizavimo taisyklės{% endblock %}
+{% block title %}Pranešimų taisyklės{% endblock %}
 
 {% block content %}
-{% set visu = eilutes|length %}
+{% set visu = visu_viso %}
 <div class="mb-5 flex items-end justify-between flex-wrap gap-3">
     <div>
-        <h1 class="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">Automatizavimo taisyklės</h1>
+        <h1 class="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">Pranešimų taisyklės</h1>
         <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
             {{ visu }} {{ visu|lt_forma("taisyklė", "taisyklės", "taisyklių") }},
             iš jų {{ aktyviu }} {{ aktyviu|lt_forma("aktyvi", "aktyvios", "aktyvių") }}
@@ -20,6 +20,35 @@
             <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i>Nauja taisyklė
         </a>
     </div>
+</div>
+
+<div class="card mb-4">
+    <form method="GET" class="p-3 flex flex-wrap gap-2 items-end">
+        <div class="flex-1 min-w-[14rem]">
+            <label for="ivykis" class="form-label">Įvykis</label>
+            <select id="ivykis" name="ivykis" class="form-input">
+                <option value="">Visi</option>
+                {% for kodas, tipas in ivykiu_tipai.items() %}
+                <option value="{{ kodas }}" {% if pasirinkti.ivykis == kodas %}selected{% endif %}>{{ tipas.pavadinimas }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="busena" class="form-label">Būsena</label>
+            <select id="busena" name="busena" class="form-input">
+                <option value="">Visos</option>
+                <option value="aktyvios" {% if pasirinkti.busena == 'aktyvios' %}selected{% endif %}>Aktyvios</option>
+                <option value="isjungtos" {% if pasirinkti.busena == 'isjungtos' %}selected{% endif %}>Išjungtos</option>
+            </select>
+        </div>
+        <button type="submit" class="btn-primary">Rodyti</button>
+    </form>
+    {% if pasirinkti.ivykis or pasirinkti.busena %}
+    <p class="px-4 pb-3 -mt-1 text-sm text-slate-500 dark:text-slate-400">
+        Rodoma {{ eilutes|length }} iš {{ visu_viso }}.
+        <a href="{{ url_for('automatizavimas.taisykles') }}" class="underline">Rodyti visas</a>
+    </p>
+    {% endif %}
 </div>
 
 <div class="card mb-4">
@@ -70,6 +99,12 @@
                 {% endfor %}
             </tbody>
         </table>
+    </div>
+    {% elif visu_viso %}
+    <div class="empty-state">
+        <div class="empty-state-icon"><i data-lucide="search" class="w-6 h-6" aria-hidden="true"></i></div>
+        <p class="empty-state-title">Pagal pasirinktą filtrą taisyklių nėra</p>
+        <p class="empty-state-text">Pakeiskite filtrą arba <a href="{{ url_for('automatizavimas.taisykles') }}" class="underline">rodykite visas taisykles</a>.</p>
     </div>
     {% else %}
     <div class="empty-state">

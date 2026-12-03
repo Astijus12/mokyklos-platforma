@@ -63,7 +63,7 @@ class TestPrieiga:
 class TestTaisykliuPuslapis:
     def test_sarasas_kaip_makete(self, prisijunges_admin, numatytosios_taisykles):
         html = _html(prisijunges_admin.get("/automatizavimas/"))
-        assert "Automatizavimo taisyklės" in html
+        assert "Pranešimų taisyklės</h1>" in html
         assert "19 taisyklių" in html and "15 aktyvių" in html
         assert "Naujas skelbimas tėvams" in html
         assert "1 diena iki renginio" in html
@@ -73,9 +73,34 @@ class TestTaisykliuPuslapis:
         assert "Siuntimo žurnalas (paskutinės 24 val.)" in html
         assert html.count('role="switch"') == 19
 
+    def test_filtras_pagal_ivyki(self, prisijunges_admin, numatytosios_taisykles):
+        tipas = "skelbimas_paskelbtas"
+        tinka = AutomatizavimoTaisykle.query.filter_by(ivykio_tipas=tipas).count()
+        visos = AutomatizavimoTaisykle.query.count()
+        html = _html(prisijunges_admin.get(f"/automatizavimas/?ivykis={tipas}"))
+        assert html.count('role="switch"') == tinka
+        assert f"Rodoma {tinka} iš {visos}." in html
+        assert "19 taisyklių" in html
+
+    def test_filtras_pagal_busena(self, prisijunges_admin, numatytosios_taisykles):
+        isjungtos = AutomatizavimoTaisykle.query.filter_by(aktyvi=False).count()
+        assert 0 < isjungtos < 19
+        html = _html(prisijunges_admin.get("/automatizavimas/?busena=isjungtos"))
+        assert html.count('role="switch"') == isjungtos
+        assert "15 aktyvių" in html
+
+    def test_filtras_be_rezultatu(self, prisijunges_admin, numatytosios_taisykles):
+        tipas = "skelbimas_paskelbtas"
+        for t in AutomatizavimoTaisykle.query.filter_by(ivykio_tipas=tipas).all():
+            t.aktyvi = False
+        db.session.commit()
+        html = _html(prisijunges_admin.get(f"/automatizavimas/?ivykis={tipas}&busena=aktyvios"))
+        assert html.count('role="switch"') == 0
+        assert "Pagal pasirinktą filtrą taisyklių nėra" in html
+
     def test_meniu_grupe_procesai(self, prisijunges_admin):
         html = _html(prisijunges_admin.get("/dashboard"))
-        assert "Procesai" in html and "Automatizavimas" in html
+        assert "Procesai" in html and "Pranešimų taisyklės" in html
 
     def test_jungiklis_isjungia_ir_ijungia(self, prisijunges_admin, numatytosios_taisykles):
         taisykle = numatytosios_taisykles["skelbimas_paskelbtas"]
